@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin · Eventos</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <a href="/" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Administración de eventos</span>
+        </a>
+        <div class="topbar-actions">
+          <a href="/" class="btn btn-sm">← Eventos activos</a>
+          <button type="button" id="logoutBtn" class="btn btn-sm hidden">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <div id="defaultPasswordWarning" class="alert alert-warning hidden">
+        <strong>Aviso de seguridad:</strong> estás usando la contraseña temporal por defecto
+        (<code>admin123</code>). Configura la variable de entorno <code>ADMIN_PASSWORD</code> en tu
+        servidor antes de compartir esta página.
+      </div>
+
+      <section id="loginSection" class="card login-shell hidden">
+        <h1 class="card-title">Acceso a /admin</h1>
+        <p class="card-subtitle">Introduce la contraseña configurada en <code>ADMIN_PASSWORD</code>.</p>
+
+        <div id="loginError" class="alert alert-danger hidden" style="margin-top: 12px"></div>
+
+        <form id="loginForm" style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px">
+          <div class="form-field">
+            <label for="passwordInput" class="form-label">Contraseña o PIN</label>
+            <input
+              id="passwordInput"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary">Entrar</button>
+        </form>
+      </section>
+
+      <div id="adminDashboard" class="admin-shell hidden">
+        <aside class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Eventos (<span id="adminEventsCount">0</span>)</h2>
+              <p class="card-subtitle">Activos y archivados</p>
+            </div>
+            <button type="button" id="newEventBtn" class="btn btn-sm btn-primary">+ Nuevo</button>
+          </div>
+          <div id="adminEventList" class="admin-event-list"></div>
+        </aside>
+
+        <div id="adminEditorColumn" style="display: flex; flex-direction: column; gap: 18px">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h1 id="editorHeading" class="card-title">Configuración del evento</h1>
+                <p id="editorSubheading" class="card-subtitle">
+                  Define el nombre, la descripción y el rango de fechas votables.
+                </p>
+              </div>
+              <div id="existingEventLinks" class="event-actions-group hidden">
+                <a id="openPublicEventBtn" href="/" class="btn btn-sm">Abrir evento →</a>
+                <button type="button" id="copyEventLinkBtn" class="btn btn-sm">Copiar enlace</button>
+              </div>
+            </div>
+
+            <div id="configAlert" class="alert hidden"></div>
+            <div id="outOfRangeAlert" class="alert alert-warning hidden"></div>
+
+            <form id="eventConfigForm" class="form-grid">
+              <div class="form-field form-field-full">
+                <label for="titleInput" class="form-label">Título del evento</label>
+                <input id="titleInput" class="input" type="text" maxlength="120" required />
+              </div>
+
+              <div class="form-field form-field-full">
+                <label for="descriptionInput" class="form-label">Descripción o notas (opcional)</label>
+                <textarea
+                  id="descriptionInput"
+                  class="textarea"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="Ej. Cena del equipo, lugar por definir, vota los días que puedas después de las 19:00."
+                ></textarea>
+              </div>
+
+              <div class="form-field">
+                <label for="startDateInput" class="form-label">Fecha de inicio</label>
+                <input id="startDateInput" class="input" type="date" required />
+              </div>
+
+              <div class="form-field">
+                <label for="endDateInput" class="form-label">Fecha de fin</label>
+                <input id="endDateInput" class="input" type="date" required />
+              </div>
+
+              <div class="form-field">
+                <label for="finalDateInput" class="form-label">Fecha elegida final (opcional)</label>
+                <div style="display: flex; gap: 8px">
+                  <input id="finalDateInput" class="input" type="date" />
+                  <button type="button" id="clearFinalDateBtn" class="btn btn-sm">Quitar</button>
+                </div>
+                <span class="form-hint">Si la defines, aparecerá destacada en el evento y el dashboard.</span>
+              </div>
+
+              <div class="form-field">
+                <span class="form-label">Opciones</span>
+                <label class="checkbox-row">
+                  <input id="votingOpenInput" type="checkbox" checked />
+                  <span>Votación abierta</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="activeInput" type="checkbox" checked />
+                  <span>Mostrar en dashboard de eventos activos (/)</span>
+                </label>
+              </div>
+
+              <div
+                class="form-field form-field-full"
+                style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap"
+              >
+                <div class="event-actions-group">
+                  <button type="submit" id="saveConfigBtn" class="btn btn-primary">Guardar cambios</button>
+                  <button type="button" id="cancelNewBtn" class="btn hidden">Cancelar</button>
+                </div>
+                <button type="button" id="deleteEventBtn" class="btn btn-sm btn-danger hidden">
+                  Eliminar evento
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section id="rankingCard" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Días más votados</h2>
+                <p class="card-subtitle">Puedes fijar cualquiera como fecha definitiva del evento.</p>
+              </div>
+              <button type="button" id="exportCsvBtn" class="btn btn-sm">Exportar CSV</button>
+            </div>
+            <div id="adminRankingContainer"></div>
+          </section>
+
+          <section id="participantsCard" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Participantes (<span id="adminParticipantCount">0</span>)</h2>
+                <p class="card-subtitle">Gestiona los registros guardados o reinicia los votos de este evento.</p>
+              </div>
+              <button type="button" id="resetVotesBtn" class="btn btn-sm btn-danger">
+                Borrar todos los votos
+              </button>
+            </div>
+            <div id="adminParticipantsContainer"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/admin.js" type="module"></script>
+  </body>
+</html>

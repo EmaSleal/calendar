@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eventos activos · Calendario</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container container-narrow">
+      <header class="topbar">
+        <a href="/" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Calendario de eventos</span>
+        </a>
+        <div class="topbar-actions">
+          <a href="/admin?new=1" class="btn btn-sm btn-primary">+ Nuevo evento</a>
+          <a href="/admin" class="btn btn-sm">Administrar (/admin)</a>
+        </div>
+      </header>
+
+      <section class="card hero">
+        <div class="hero-top">
+          <div>
+            <h1 class="event-title">Eventos activos</h1>
+            <p class="event-description">
+              Haz clic en cualquier evento para desplegar su información, los días más votados y
+              acceder a su calendario.
+            </p>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span id="totalEventsPill" class="pill pill-accent">Cargando…</span>
+          <span id="openEventsPill" class="pill hidden"></span>
+          <span id="totalVotesPill" class="pill hidden"></span>
+        </div>
+      </section>
+
+      <section id="eventsContainer" class="events-list" aria-live="polite"></section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/home.js" type="module"></script>
+  </body>
+</html>

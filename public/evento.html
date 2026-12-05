@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendario del evento</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <a href="/" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>← Eventos activos</span>
+        </a>
+        <div class="topbar-actions">
+          <button type="button" id="shareBtn" class="btn btn-sm">Copiar enlace</button>
+          <a id="adminLinkBtn" href="/admin" class="btn btn-sm">Configurar (/admin)</a>
+        </div>
+      </header>
+
+      <section id="notFoundSection" class="card empty-state hidden" style="padding: 36px 20px">
+        <h1 class="event-title" style="font-size: 1.4rem; margin-bottom: 8px">Evento no encontrado</h1>
+        <p class="card-subtitle" style="margin-bottom: 16px">
+          El enlace puede ser incorrecto o el evento fue eliminado.
+        </p>
+        <a href="/" class="btn btn-primary">Volver a eventos activos</a>
+      </section>
+
+      <div id="eventContent">
+        <section class="card hero" aria-live="polite">
+          <div class="hero-top">
+            <div>
+              <h1 id="eventTitle" class="event-title">Cargando evento…</h1>
+              <p id="eventDescription" class="event-description hidden"></p>
+            </div>
+            <span id="votingStatusPill" class="pill pill-accent">Votación abierta</span>
+          </div>
+
+          <div class="pill-row">
+            <span id="eventRangePill" class="pill">Rango: —</span>
+            <span id="participantsCountPill" class="pill">0 participantes</span>
+            <span id="bestDayPill" class="pill pill-gold hidden">Mejor día: —</span>
+          </div>
+
+          <div id="finalDateBanner" class="final-date-banner hidden"></div>
+        </section>
+
+        <section id="identityCard" class="card identity-card">
+          <div id="identityPromptView">
+            <h2 class="card-title">¿Quién eres?</h2>
+            <p class="card-subtitle">
+              Escribe tu nombre para marcar en el calendario los días en los que puedes asistir.
+            </p>
+            <form id="identityForm" class="identity-prompt-form" autocomplete="off">
+              <input
+                id="nameInput"
+                class="input"
+                type="text"
+                maxlength="60"
+                placeholder="Ej. Ana, Carlos, Fer…"
+                required
+              />
+              <button type="submit" class="btn btn-primary">Entrar y marcar mis días</button>
+            </form>
+            <div id="existingNamesRow" class="existing-names hidden">
+              <span class="existing-names-label">¿Ya votaste? Elige tu nombre:</span>
+              <div id="existingNamesList" class="participants-list"></div>
+            </div>
+          </div>
+
+          <div id="identityActiveView" class="identity-active hidden">
+            <div class="identity-user">
+              <div id="userAvatar" class="avatar" aria-hidden="true">?</div>
+              <div>
+                <div>
+                  Votando como <strong id="currentUserName"></strong>
+                </div>
+                <div id="currentUserSummary" class="card-subtitle">
+                  Toca los días del calendario en los que tienes disponibilidad.
+                </div>
+              </div>
+            </div>
+            <div class="identity-controls">
+              <span id="saveStatus" class="save-status">Sin cambios</span>
+              <button type="button" id="changeUserBtn" class="btn btn-sm">Cambiar persona</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="layout-grid">
+          <section class="card">
+            <div class="calendar-toolbar">
+              <div>
+                <h2 class="card-title">Calendario</h2>
+                <p id="calendarHint" class="card-subtitle">
+                  Haz clic en cualquier día habilitado para marcar o quitar tu disponibilidad.
+                </p>
+              </div>
+              <div id="quickSelectActions" class="calendar-quick-actions hidden">
+                <button type="button" id="selectWeekendsBtn" class="btn btn-sm">+ Fines de semana</button>
+                <button type="button" id="selectAllDaysBtn" class="btn btn-sm">Todos</button>
+                <button type="button" id="clearMyDaysBtn" class="btn btn-sm">Limpiar mis días</button>
+              </div>
+            </div>
+
+            <div id="calendarMonths" class="months-grid"></div>
+
+            <div class="calendar-legend">
+              <span class="legend-item">
+                <span class="legend-swatch mine"></span> Tus días (✓)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch top"></span> Más votado (★)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch heat"></span> Más disponibilidad
+              </span>
+            </div>
+          </section>
+
+          <aside class="sidebar-stack">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Días más votados</h2>
+                  <p class="card-subtitle">Toca un día para resaltarlo y ver detalles.</p>
+                </div>
+              </div>
+              <div id="rankingContainer"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Detalle del día</h2>
+                  <p id="detailDateHeading" class="card-subtitle">
+                    Selecciona un día del calendario o del ranking.
+                  </p>
+                </div>
+              </div>
+              <div id="dayDetailContainer"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Participantes</h2>
+                  <p class="card-subtitle">Toca un nombre para filtrar sus días en el calendario.</p>
+                </div>
+                <button type="button" id="clearFilterBtn" class="btn btn-sm hidden">Quitar filtro</button>
+              </div>
+              <div id="participantsContainer"></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
